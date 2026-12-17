@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "AURA boutique · Tienda virtual",
+  "short_name": "AURA boutique",
+  "description": "Vitrina virtual AURA: maquillaje, joyas, carteras y mochilas. Pide por WhatsApp.",
+  "lang": "es",
+  "dir": "ltr",
+  "start_url": "./vitrina-25d.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#fbf7f0",
+  "theme_color": "#2e211b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
