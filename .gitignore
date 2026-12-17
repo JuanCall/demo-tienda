@@ -1,0 +1,14 @@
+# Temporales de pruebas y capturas
+_preview/
+_chkprofile*/
+_debug*.html
+*.log
+
+# Herramientas locales del agente
+.agents/
+.claude/
+skills-lock.json
+
+# Documentos internos (no van en la demo pública)
+COTIZACION.md
+Cotizacion-*.pdf

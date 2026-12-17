@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta 2D · Vitrina virtual AURA</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preload" href="assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face {
+    font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300 700; font-display: swap;
+    src: url("assets/fonts/cormorant-garamond-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300 700; font-display: swap;
+    src: url("assets/fonts/cormorant-garamond-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "Jost"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("assets/fonts/jost-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: "Jost"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("assets/fonts/jost-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  :root {
+    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans: "Jost", "Segoe UI", system-ui, sans-serif;
+    --ink: #2e211b;
+    --ink-soft: #7a6252;
+    --ivory: #fbf7f0;
+    --champagne: #f1e7d7;
+    --sand: #e6d5bd;
+    --brass: #a97e42;
+    --brass-deep: #6d4a22;
+    --brass-light: #d8bb8a;
+    --emerald: #1f5a45;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: linear-gradient(180deg, #fcf8f2 0%, #f3eadb 52%, #e9dcc9 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; }
+
+  /* ---------- Barra superior ---------- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: nowrap; height: 56px;
+    padding: 0 22px;
+    border-bottom: 1px solid rgba(160,120,75,.28);
+    background: rgba(251,247,240,.92);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 70;
+  }
+  .tools { display: flex; align-items: center; gap: 10px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .brand { font-family: var(--serif); font-weight: 600; letter-spacing: .3em; font-size: 1.3rem; line-height: 1; color: var(--ink); white-space: nowrap; display: flex; align-items: center; }
+  .brandico { width: 26px; height: 26px; border-radius: 7px; margin-right: 9px; box-shadow: 0 2px 6px rgba(46,33,27,.18); flex: none; }
+  .brand span { font-family: var(--sans); font-weight: 500; color: #8a6a4f; letter-spacing: .22em; font-size: .72rem; text-transform: uppercase; margin-left: 5px; vertical-align: middle; }
+  .badge { font-size: .72rem; letter-spacing: .04em; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(160,120,75,.32); color: #7d5a2e; background: rgba(255,253,248,.7); white-space: nowrap; }
+  .badge b { font-weight: 600; color: var(--brass-deep); }
+  nav { display: flex; gap: 4px; align-items: center; }
+  nav a { color: #6b5445; text-decoration: none; font-size: .7rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; padding: 7px 13px; border-radius: 999px; border: 1px solid transparent; transition: .2s; }
+  nav a:hover { border-color: rgba(160,120,75,.5); color: var(--ink); }
+  nav a.active { background: var(--ink); color: #f6ead6; font-weight: 600; }
+
+  /* ---------- Escenario 2D ---------- */
+  .stage { padding: 0; display: flex; justify-content: center; min-height: calc(100vh - 56px); min-height: calc(100dvh - 56px); }
+  .room { width: 100%; position: relative; display: flex; flex-direction: column; min-height: calc(100vh - 56px); min-height: calc(100dvh - 56px); }
+  .sign { display: flex; align-items: center; justify-content: center; gap: 16px; font-family: var(--sans); font-weight: 500; letter-spacing: .3em; text-transform: uppercase; font-size: .72rem; color: #6d4a22; margin: 0; padding: 12px 0; }
+  .sign::before, .sign::after { content: ""; width: 42px; height: 1px; background: rgba(169,131,80,.6); }
+
+  .wall {
+    position: relative;
+    background:
+      linear-gradient(90deg, transparent 16.8%, rgba(160,120,80,.16) 17%, rgba(255,255,255,.6) 17.2%, transparent 17.4% 82.6%, rgba(160,120,80,.16) 82.8%, rgba(255,255,255,.6) 83%, transparent 83.2%),
+      radial-gradient(ellipse 70% 30% at 50% 0%, rgba(255,253,248,.9), rgba(255,253,248,0) 70%),
+      linear-gradient(180deg, #fbf6ef 0%, #f3e9db 62%, #ecdfce 100%);
+    border-radius: 0;
+    padding: 26px 24px 0;
+    display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.65), inset 0 14px 30px rgba(255,255,255,.3);
+  }
+  .wall::before {
+    content: ""; position: absolute; left: 24px; right: 24px; top: 10px; height: 3px; border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #b9946a 20%, #e6d2ae 50%, #b9946a 80%, transparent);
+  }
+
+  .vitrinas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 16px; flex: 1 1 auto; min-height: 0; padding-bottom: 14px; }
+
+  .vitrina {
+    position: relative;
+    display: flex; flex-direction: column; min-height: 0;
+    padding: 16px 10px 8px;
+    border-radius: 150px 150px 12px 12px / 80px 80px 12px 12px;
+    background: linear-gradient(180deg, #fffdf9, #f6eee2);
+    box-shadow: inset 0 0 0 3px #fffdf9, inset 0 0 0 4.5px #d5bd98, 0 14px 26px rgba(110,75,45,.14);
+    transition: transform .3s ease, box-shadow .3s ease;
+    cursor: pointer;
+  }
+  .vitrina:hover {
+    transform: translateY(-5px);
+    box-shadow: inset 0 0 0 3px #fffdf9, inset 0 0 0 4.5px #a97e42, 0 22px 34px rgba(110,75,45,.22);
+  }
+  .vitrina::before {
+    content: ""; position: absolute; inset: 5px; border-radius: inherit; pointer-events: none; z-index: 2;
+    background: linear-gradient(118deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.32) 100%);
+  }
+  .v-top { text-align: center; margin-bottom: 6px; position: relative; z-index: 1; flex: 0 0 auto; }
+  .v-top h2 { font-family: var(--serif); font-weight: 600; font-size: 1.45rem; line-height: 1; margin: 0; color: var(--ink); letter-spacing: .01em; }
+  .v-line { display: block; width: 34px; height: 1px; background: var(--brass); margin: 8px auto 0; }
+
+  .shelves { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .shelf { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 4px; padding: 2px 4px 6px; position: relative; }
+  .shelf::after {
+    content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, #d9c4a2, #f4e8d5, #d9c4a2);
+    box-shadow: 0 5px 7px -4px rgba(95,65,40,.32);
+  }
+  .shelf:last-child::after { display: none; }
+
+  .pcard {
+    appearance: none; border: 0; background: transparent; cursor: pointer; color: inherit;
+    padding: 2px 3px; border-radius: 12px; width: 100%; height: 100%; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center;
+    transition: background .25s, transform .25s;
+  }
+  .pcard:hover, .pcard:focus-visible { background: rgba(255,255,255,.72); outline: none; transform: translateY(-2px); }
+  .pcard:focus-visible { box-shadow: 0 0 0 2px var(--brass); }
+  .pico { display: block; width: 100%; height: 100%; max-width: 120px; max-height: 120px; min-height: 0; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(90,50,25,.22)); transition: transform .25s, opacity .4s ease; }
+  .pico.ld { opacity: 0; }
+  .di.ld { opacity: 0; }
+  .cimg.ld { opacity: 0; }
+  .pcard:hover .pico { transform: translateY(-4px) scale(1.07); }
+
+  .counter {
+    margin: 0 -24px; padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--ink);
+    border-top: 2px solid #c9a56d;
+    color: #e9d6b8; font-size: .72rem; letter-spacing: .05em;
+    flex: 0 0 auto;
+  }
+  .c-brand { font-family: var(--serif); font-weight: 500; letter-spacing: .26em; font-size: 1rem; color: #f0dcb8; text-transform: uppercase; }
+  .c-more {
+    border: 0; border-radius: 999px; cursor: pointer; padding: 9px 16px;
+    font-size: .72rem; font-weight: 500; letter-spacing: .05em; white-space: nowrap;
+    background: #f6ead6; color: var(--ink); transition: background .2s, transform .2s;
+  }
+  .c-more:hover { background: #e9d6b8; transform: translateY(-1px); }
+  .c-more:focus-visible { outline: 2px solid #f6ead6; outline-offset: 2px; }
+
+  /* ---------- Cajón lateral ---------- */
+  .drawer {
+    position: fixed; top: 0; right: 0; height: 100%; width: min(390px, 92vw); z-index: 60;
+    background: #fcf8f2; color: var(--ink);
+    transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1);
+    display: flex; flex-direction: column; box-shadow: -24px 0 60px rgba(50,30,15,.28);
+  }
+  .drawer.open { transform: none; }
+  .drawer .head { padding: 26px 24px 16px; border-bottom: 1px solid rgba(169,131,80,.3); position: relative; }
+  .eyebrow { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: #7d5a2e; font-weight: 500; }
+  .drawer h3 { font-family: var(--serif); font-weight: 600; margin: 6px 0 4px; font-size: 1.9rem; line-height: 1.05; color: var(--ink); }
+  .drawer .dsub { margin: 0; font-size: .82rem; color: var(--ink-soft); line-height: 1.4; max-width: 30ch; }
+  .close {
+    position: absolute; top: 16px; right: 16px; border: 0; border-radius: 999px;
+    background: #f1e6d6; color: #5f4735; font-size: .68rem; font-weight: 500; letter-spacing: .08em; padding: 7px 13px; cursor: pointer;
+  }
+  .close:hover { background: #e7d6bf; }
+  .close:focus-visible, .add:focus-visible, .wa:focus-visible, .dmore:focus-visible, nav a:focus-visible, .cartBtn:focus-visible, .pcard:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .dlist { list-style: none; margin: 0; padding: 10px 16px; overflow: auto; flex: 1; }
+  .dlist li { display: flex; align-items: center; gap: 10px; padding: 11px 8px; border-bottom: 1px dashed rgba(169,131,80,.3); border-radius: 10px; }
+  .dlist li.dprod { flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 22px 10px 26px; border-bottom: 0; }
+  .dlist li.dcart { flex-wrap: wrap; }
+  .dctrl { flex-basis: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-left: 64px; }
+  .dstepper { display: inline-flex; align-items: center; gap: 6px; }
+  .dstepper button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(125,90,46,.5); background: #fffdf9; color: var(--brass-deep); cursor: pointer; font-size: 1rem; line-height: 1; }
+  .dstepper button:hover:not([disabled]) { background: var(--ink); border-color: var(--ink); color: #f6ead6; }
+  .dstepper button[disabled] { opacity: .4; cursor: not-allowed; }
+  .dstepper b { min-width: 18px; text-align: center; font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .drm { border: 0; background: none; color: #8a3b2a; font-size: .72rem; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; padding: 4px 0; }
+  .drm:hover { color: var(--ink); }
+  .dlist li.dempty { display: block; padding: 28px 12px; text-align: center; color: var(--ink-soft); font-size: .84rem; line-height: 1.5; border-bottom: 0; }
+  .dprod .dimg { width: min(220px, 72%); aspect-ratio: 1 / 1; object-fit: contain; border-radius: 16px; padding: 10px; border: 1px solid rgba(169,131,80,.28); background: radial-gradient(circle at 50% 42%, #fffdf8, #f4e9d9 72%, #ead7bf); }
+  .dprod .dprice { font-family: var(--serif); font-size: 1.85rem; line-height: 1; font-weight: 600; letter-spacing: .02em; color: var(--brass-deep); font-variant-numeric: tabular-nums; }
+  .dprod .add { padding: 11px 26px; font-size: .74rem; }
+  .dmore { border: 0; background: none; padding: 6px; cursor: pointer; color: var(--brass-deep); font-size: .72rem; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 3px; }
+  .dmore:hover { color: var(--ink); }
+  .dlist .di { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 10px; object-fit: cover; background: #f6efe4; border: 1px solid rgba(169,131,80,.3); transition: opacity .35s ease; }
+  .dinfo { flex: 1; min-width: 0; }
+  .dn { display: block; font-weight: 500; font-size: .86rem; color: var(--ink); }
+  .dd { display: block; font-size: .72rem; color: #7a6252; line-height: 1.3; margin-top: 2px; }
+  .dp { font-size: .82rem; font-weight: 600; color: #7d5a2e; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .add {
+    flex: 0 0 auto; border-radius: 999px; border: 1px solid rgba(125,90,46,.6); background: #fffdf9; color: var(--brass-deep);
+    font-size: .68rem; font-weight: 500; letter-spacing: .04em; padding: 9px 13px; min-height: 36px; cursor: pointer; white-space: nowrap; transition: .2s;
+  }
+  .add:hover { background: var(--ink); border-color: var(--ink); color: #f6ead6; }
+  .add.done { background: var(--emerald); border-color: var(--emerald); color: #fbf6ec; }
+  .dacc { padding: 16px 20px 20px; border-top: 1px solid rgba(169,131,80,.3); background: #f8f1e7; display: flex; flex-direction: column; gap: 10px; }
+  .dsum { margin: 0; font-size: .78rem; color: #7a6252; line-height: 1.35; }
+  .dsum b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wa { border: 0; background: var(--emerald); color: #fbf6ec; padding: 13px; min-height: 44px; border-radius: 12px; font-weight: 500; letter-spacing: .06em; cursor: pointer; font-size: .82rem; transition: background .2s, transform .2s; }
+  .wa:hover:not([disabled]) { background: #184737; transform: translateY(-1px); }
+  .wa[disabled] { background: #ddd3c4; color: #57483b; cursor: not-allowed; }
+  .backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(40,26,16,.42); opacity: 0; pointer-events: none; transition: .3s; }
+  .backdrop.show { opacity: 1; pointer-events: auto; }
+  .cartBtn {
+    display: flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; cursor: pointer;
+    font-size: .72rem; font-weight: 500; letter-spacing: .05em; white-space: nowrap;
+    border: 1px solid var(--ink); background: var(--ink); color: #f6ead6;
+    box-shadow: 0 6px 14px rgba(50,30,15,.16); transition: background .2s, border-color .2s, transform .2s;
+  }
+  .cartBtn:hover { background: #3c2b23; border-color: #3c2b23; transform: translateY(-2px); }
+  .cartBtn:active { transform: scale(.97); }
+  .cartBtn.bump b { animation: bump .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes bump { 40% { transform: scale(1.5); } }
+  .cartBtn b { display: inline-block; background: #c9a56d; color: #2a1c14; border-radius: 999px; padding: 2px 8px; font-size: .72rem; font-weight: 600; min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  .moreBtn {
+    position: fixed; right: 20px; bottom: 20px; z-index: 40;
+    display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; cursor: pointer;
+    font-size: .76rem; font-weight: 500; letter-spacing: .06em; white-space: nowrap;
+    border: 1px solid rgba(125,90,46,.6); background: rgba(253,249,242,.96); color: var(--ink);
+    box-shadow: 0 10px 22px rgba(50,30,15,.2); transition: background .2s, border-color .2s, color .2s, transform .2s;
+  }
+  .moreBtn:hover { background: var(--ink); border-color: var(--ink); color: #f6ead6; transform: translateY(-2px); }
+  .moreBtn:active { transform: scale(.97); }
+  .moreBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* ---------- Catálogo con filtros ---------- */
+  .catalog { max-width: 1180px; margin: 0 auto; padding: 46px 22px 90px; scroll-margin-top: 64px; content-visibility: auto; contain-intrinsic-size: auto 1800px; }
+  .cathead { text-align: center; margin-bottom: 24px; }
+  .cathead h2 { font-family: var(--serif); font-weight: 600; font-size: 2.2rem; line-height: 1; margin: 8px 0 6px; color: var(--ink); letter-spacing: .01em; }
+  .catsub { margin: 0; font-size: .86rem; color: var(--ink-soft); }
+  .catbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .search { flex: 1 1 260px; max-width: 380px; }
+  .search input { width: 100%; padding: 11px 16px; border-radius: 999px; border: 1px solid rgba(169,131,80,.45); background: #fffdf9; font: inherit; font-size: .82rem; color: var(--ink); outline: none; box-shadow: 0 4px 12px rgba(80,50,25,.06); transition: border-color .2s, box-shadow .2s; }
+  .search input:focus { border-color: var(--brass-deep); box-shadow: 0 0 0 3px rgba(169,131,80,.18); }
+  .search input::placeholder { color: #9a8372; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .fbtn { border: 1px solid rgba(169,131,80,.45); background: rgba(255,253,249,.85); color: #6b5445; border-radius: 999px; padding: 9px 15px; font: inherit; font-size: .72rem; font-weight: 500; letter-spacing: .04em; cursor: pointer; min-height: 38px; transition: background .2s, color .2s, border-color .2s; }
+  .fbtn:hover { border-color: var(--brass-deep); color: var(--ink); }
+  .fbtn.on { background: var(--ink); color: #f6ead6; border-color: var(--ink); font-weight: 600; }
+  .fbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .brandsel { padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(169,131,80,.45); background: #fffdf9; font: inherit; font-size: .76rem; color: #6b5445; min-height: 38px; cursor: pointer; }
+  .brandsel:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .catcount { text-align: center; margin: 0 0 14px; font-size: .72rem; letter-spacing: .06em; color: #7a6252; }
+  .catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .ccard { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 12px 14px; border-radius: 16px; background: #fffdf9; border: 1px solid rgba(169,131,80,.24); box-shadow: 0 8px 18px rgba(110,75,45,.08); text-align: center; }
+  .copen { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; font: inherit; border-radius: 10px; }
+  .copen:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .cimg { width: 100%; max-width: 170px; aspect-ratio: 1 / 1; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(90,50,25,.18)); transition: transform .25s ease, opacity .35s ease; }
+  .copen:hover .cimg { transform: scale(1.06); }
+  .cname { font-size: .8rem; font-weight: 500; line-height: 1.25; color: #33241d; }
+  .cprice { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; line-height: 1; color: var(--brass-deep); font-variant-numeric: tabular-nums; }
+  .ccard .add { width: 100%; max-width: 160px; margin-top: 6px; }
+  .cempty { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--ink-soft); font-size: .86rem; }
+
+  @media (max-width: 900px) {
+    .vitrinas { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 12px; }
+    .wall { padding: 20px 16px 0; }
+    .counter { margin-left: -16px; margin-right: -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+    .vitrina { border-radius: 120px 120px 12px 12px / 60px 60px 12px 12px; padding-top: 12px; padding-bottom: 6px; }
+    .v-top h2 { font-size: 1.25rem; }
+    .v-line { margin-top: 6px; }
+  }
+  @media (max-width: 420px) {
+    .pico { max-width: none; max-height: none; }
+    .v-top h2 { font-size: 1.15rem; }
+    .shelves { gap: 0; }
+    .shelf { padding: 1px 2px 4px; gap: 2px; }
+  }
+  @media (max-width: 640px) {
+    .topbar { padding: 0 12px; gap: 8px; flex-wrap: nowrap; }
+    .counter { display: grid; grid-template-columns: 1fr auto; row-gap: 5px; column-gap: 8px; padding: 9px 14px calc(9px + env(safe-area-inset-bottom)); }
+    .c-brand { font-size: .9rem; }
+    .c-cats { grid-column: 1 / -1; font-size: .64rem; }
+    .c-wa { grid-column: 1 / -1; font-size: .64rem; }
+    .c-more { grid-column: 2; grid-row: 1; justify-self: end; padding: 7px 12px; font-size: .66rem; }
+    .badge { display: none; }
+    .brand { font-size: 1.05rem; letter-spacing: .22em; }
+    .brand span { display: none; }
+    .tools { gap: 6px; }
+    nav { gap: 2px; }
+    nav a { padding: 6px 9px; font-size: .64rem; letter-spacing: .1em; }
+    .cartBtn { padding: 8px 11px; font-size: .66rem; gap: 5px; }
+    .catalog { padding: 32px 14px 84px; }
+    .cathead h2 { font-size: 1.8rem; }
+    .catbar { gap: 8px; }
+    .search { flex-basis: 100%; max-width: none; }
+    .filters { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .fbtn { flex: 0 0 auto; padding: 8px 12px; }
+    .brandwrap { width: 100%; }
+    .brandsel { width: 100%; }
+    .catgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .ccard { padding: 12px 8px; border-radius: 14px; }
+    .cimg { max-width: 130px; }
+    .cname { font-size: .74rem; }
+    .cprice { font-size: 1.15rem; }
+    .drawer .head { padding: 22px 18px 14px; }
+    .close { min-height: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><img class="brandico" src="favicon.svg" alt="" width="26" height="26">AURA<span>boutique</span></div>
+  <div class="badge">Belleza y accesorios · Pide por WhatsApp</div>
+  <div class="tools">
+    <nav aria-label="Vistas">
+      <a class="active" href="vitrina-2d.html">2D</a>
+      <a href="vitrina-25d.html">2.5D</a>
+    </nav>
+    <button class="cartBtn" id="cartBtn" type="button" aria-label="Ver mi pedido">Mi pedido <b id="cartCount" aria-live="polite">0</b></button>
+  </div>
+</header>
+
+<main class="stage">
+  <div class="room">
+    <div class="sign">AURA · Showroom</div>
+    <div class="wall">
+      <div class="vitrinas" id="vitrinas"></div>
+      <div class="counter">
+        <span class="c-brand">AURA boutique</span>
+        <span class="c-cats">Maquillaje · Joyas · Carteras · Mochilas</span>
+        <span class="c-wa">Pedidos por WhatsApp</span>
+        <button class="c-more" id="moreBtn" type="button">Más productos</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<section class="catalog" id="catalog" aria-labelledby="catTitle">
+  <div class="cathead">
+    <span class="eyebrow">Catálogo</span>
+    <h2 id="catTitle">Todos los productos</h2>
+    <p class="catsub">Busca por nombre o filtra por categoría.</p>
+  </div>
+  <div class="catbar">
+    <label class="search">
+      <span class="sr-only">Buscar productos</span>
+      <input id="catSearch" type="search" placeholder="Buscar producto..." autocomplete="off">
+    </label>
+    <div class="filters" id="catFilters" role="group" aria-label="Filtrar por categoría">
+      <button class="fbtn on" type="button" data-filter="all">Todas</button>
+      <button class="fbtn" type="button" data-filter="maquillaje">Maquillaje</button>
+      <button class="fbtn" type="button" data-filter="joyas">Joyas</button>
+      <button class="fbtn" type="button" data-filter="carteras">Carteras</button>
+      <button class="fbtn" type="button" data-filter="mochilas">Mochilas</button>
+    </div>
+    <label class="brandwrap">
+      <span class="sr-only">Filtrar por marca</span>
+      <select id="catBrand" class="brandsel"><option value="all">Todas las marcas</option></select>
+    </label>
+  </div>
+  <p class="catcount" id="catCount" aria-live="polite"></p>
+  <div class="catgrid" id="catGrid"></div>
+</section>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="dTitle">
+  <div class="head">
+    <span class="eyebrow" id="dEyebrow">Colección</span>
+    <h3 id="dTitle">Título</h3>
+    <p class="dsub" id="dSub"></p>
+    <button class="close" id="dClose" type="button">Cerrar</button>
+  </div>
+  <ul class="dlist" id="dList"></ul>
+  <div class="dacc">
+    <p class="dsum" id="dMsg">Tu pedido está vacío. Agrega productos para activar el envío.</p>
+    <button class="wa" id="dWa" type="button" disabled>Pedir por WhatsApp</button>
+  </div>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+
+<script>
+const CATS = {  maquillaje: { name: "Maquillaje", tagline: "Color, brillo y cuidado para cada día.",
+    items: [
+      { n: "Labial terciopelo", p: 39, img: "img/labial.webp", d: "Acabado mate de larga duración.", m: "AURA Beauty" },
+      { n: "Paleta nude", p: 89, img: "img/paleta.webp", d: "Sombras cálidas y neutras.", m: "AURA Beauty" },
+      { n: "Rubor compacto", p: 45, img: "img/rubor.webp", d: "Toque natural para tus mejillas.", m: "AURA Beauty" },
+      { n: "Brillo labial", p: 29, img: "img/brillo.webp", d: "Brillo ligero con olor a vainilla.", m: "AURA Beauty" },
+      { n: "Máscara de pestañas", p: 49, img: "img/mascara.webp", d: "Volumen y definición.", m: "Glow Lab" },
+      { n: "Esmalte gel", p: 25, img: "img/esmalte.webp", d: "Color intenso de secado rápido.", m: "Glow Lab" },
+      { n: "Labial rojo", p: 39, img: "img/labial-rojo.webp", d: "Rojo clásico de acabado cremoso.", m: "AURA Beauty" },
+      { n: "Esmalte nude", p: 25, img: "img/esmalte-nude.webp", d: "Tono nude de secado rápido.", m: "Glow Lab" },
+      { n: "Rubor coral", p: 45, img: "img/rubor-coral.webp", d: "Toque cálido para tus mejillas.", m: "AURA Beauty" },
+      { n: "Labial frambuesa", p: 39, img: "img/labial-frambuesa.webp", d: "Acabado cremoso en tono frambuesa.", m: "AURA Beauty" },
+      { n: "Paleta rosé", p: 89, img: "img/paleta-rose.webp", d: "Sombras rosadas y neutras.", m: "AURA Beauty" },
+      { n: "Rubor durazno", p: 45, img: "img/rubor-durazno.webp", d: "Toque cálido para tus mejillas.", m: "AURA Beauty" },
+      { n: "Brillo caramelo", p: 29, img: "img/brillo-caramelo.webp", d: "Brillo ligero con olor a caramelo.", m: "AURA Beauty" },
+      { n: "Máscara marrón", p: 49, img: "img/mascara-marron.webp", d: "Volumen y definición en tono marrón.", m: "Glow Lab" },
+      { n: "Esmalte vino", p: 25, img: "img/esmalte-vino.webp", d: "Color vino de secado rápido.", m: "Glow Lab" }
+    ]
+  },
+  joyas: { name: "Joyas", tagline: "Detalles dorados que elevan cualquier look.",
+    items: [
+      { n: "Collar dorado", p: 79, img: "img/collar.webp", d: "Baño de oro de 18k.", m: "AURA Joyas" },
+      { n: "Aretes perla", p: 45, img: "img/aretes.webp", d: "Perlas con broche de acero.", m: "AURA Joyas" },
+      { n: "Anillo solitario", p: 95, img: "img/anillo.webp", d: "Piedra brillante y ajustable.", m: "Lumen" },
+      { n: "Pulsera cadena", p: 65, img: "img/pulsera.webp", d: "Eslabones finos y elegantes.", m: "AURA Joyas" },
+      { n: "Set argollas", p: 59, img: "img/argollas.webp", d: "3 tamaños en acero dorado.", m: "Lumen" },
+      { n: "Dije corazón", p: 55, img: "img/dije.webp", d: "Colgante delicado con cadena.", m: "AURA Joyas" },
+      { n: "Collar plateado", p: 85, img: "img/collar-plata.webp", d: "Baño de plata de ley.", m: "AURA Joyas" },
+      { n: "Anillo plateado", p: 99, img: "img/anillo-plata.webp", d: "Plata con piedra brillante y ajustable.", m: "Lumen" },
+      { n: "Pulsera plateada", p: 69, img: "img/pulsera-plata.webp", d: "Eslabones finos de plata.", m: "AURA Joyas" },
+      { n: "Aretes oro", p: 45, img: "img/aretes-oro.webp", d: "Baño de oro de 18k con brillo intenso.", m: "AURA Joyas" },
+      { n: "Collar perlas", p: 89, img: "img/collar-perlas.webp", d: "Perlas con acabado champagne.", m: "AURA Joyas" },
+      { n: "Anillo oro", p: 99, img: "img/anillo-oro.webp", d: "Baño de oro con piedra brillante.", m: "Lumen" },
+      { n: "Pulsera oro", p: 69, img: "img/pulsera-oro.webp", d: "Eslabones finos bañados en oro.", m: "AURA Joyas" },
+      { n: "Dije cristal", p: 55, img: "img/dije-cristal.webp", d: "Colgante delicado con brillo cristalino.", m: "Lumen" },
+      { n: "Set anillos", p: 65, img: "img/set-anillos.webp", d: "3 anillos apilables en tono rosé.", m: "Lumen" }
+    ]
+  },
+  carteras: { name: "Carteras", tagline: "Piezas versátiles para todos los días.",
+    items: [
+      { n: "Cartera nude", p: 129, img: "img/cartera-nude.webp", d: "Cuero vegano con cierre dorado.", m: "AURA Cuir" },
+      { n: "Bolso mini", p: 149, img: "img/bolso-mini.webp", d: "Compacto con correa ajustable.", m: "Milano" },
+      { n: "Clutch dorado", p: 89, img: "img/clutch.webp", d: "Ideal para eventos.", m: "Milano" },
+      { n: "Bandolera", p: 119, img: "img/bandolera.webp", d: "Práctica y ligera.", m: "AURA Cuir" },
+      { n: "Cartera larga", p: 79, img: "img/cartera-larga.webp", d: "Varios compartimentos.", m: "AURA Cuir" },
+      { n: "Tote beige", p: 189, img: "img/tote.webp", d: "Amplia para el día a día.", m: "AURA Cuir" },
+      { n: "Cartera negra", p: 139, img: "img/cartera-negra.webp", d: "Cuero vegano negro con cierre dorado.", m: "AURA Cuir" },
+      { n: "Bandolera vino", p: 125, img: "img/bandolera-vino.webp", d: "Práctica y ligera, en tono vino.", m: "AURA Cuir" },
+      { n: "Clutch plateado", p: 89, img: "img/clutch-plata.webp", d: "Brillo plateado para eventos.", m: "Milano" },
+      { n: "Bolso chocolate", p: 149, img: "img/bolso-chocolate.webp", d: "Compacto con correa ajustable en tono chocolate.", m: "Milano" },
+      { n: "Cartera camel", p: 129, img: "img/cartera-camel.webp", d: "Cuero vegano con cierre dorado en tono camel.", m: "AURA Cuir" },
+      { n: "Clutch negro", p: 89, img: "img/clutch-negro.webp", d: "Ideal para eventos, en color negro.", m: "Milano" },
+      { n: "Bandolera arena", p: 119, img: "img/bandolera-arena.webp", d: "Práctica y ligera, en tono arena.", m: "AURA Cuir" },
+      { n: "Tote negra", p: 189, img: "img/tote-negra.webp", d: "Amplia para el día a día, en color negro.", m: "AURA Cuir" },
+      { n: "Cartera roja", p: 139, img: "img/cartera-roja.webp", d: "Cuero vegano rojo con cierre dorado.", m: "AURA Cuir" }
+    ]
+  },
+  mochilas: { name: "Mochilas", tagline: "Comodidad con estilo para donde vayas.",
+    items: [
+      { n: "Mochila de piel", p: 169, img: "img/mochila-piel.webp", d: "Resistente y elegante.", m: "AURA Urban" },
+      { n: "Mochila mini", p: 139, img: "img/mochila-mini.webp", d: "Ligera para paseos cortos.", m: "AURA Urban" },
+      { n: "Mochila escolar", p: 129, img: "img/mochila-escolar.webp", d: "Compartimento para laptop.", m: "Trek" },
+      { n: "Mochila viajera", p: 199, img: "img/mochila-viajera.webp", d: "Amplia con bolsillos laterales.", m: "Trek" },
+      { n: "Riñonera", p: 89, img: "img/rinonera.webp", d: "Cómoda y urbana.", m: "AURA Urban" },
+      { n: "Mochila estampada", p: 149, img: "img/mochila-estampada.webp", d: "Diseño moderno y colorido.", m: "AURA Urban" },
+      { n: "Mochila negra", p: 169, img: "img/mochila-negra.webp", d: "Piel resistente en color negro.", m: "AURA Urban" },
+      { n: "Mochila beige", p: 145, img: "img/mochila-beige.webp", d: "Ligera y versátil para paseos cortos.", m: "AURA Urban" },
+      { n: "Mochila azul", p: 199, img: "img/mochila-azul.webp", d: "Amplia con bolsillos laterales.", m: "Trek" },
+      { n: "Mochila chocolate", p: 169, img: "img/mochila-chocolate.webp", d: "Piel resistente en tono chocolate.", m: "AURA Urban" },
+      { n: "Mochila rosé", p: 145, img: "img/mochila-rose.webp", d: "Ligera y versátil en tono rosé.", m: "AURA Urban" },
+      { n: "Mochila menta", p: 149, img: "img/mochila-menta.webp", d: "Diseño moderno en tono menta.", m: "Trek" },
+      { n: "Mochila gris", p: 199, img: "img/mochila-gris.webp", d: "Amplia con bolsillos laterales en tono gris.", m: "Trek" },
+      { n: "Riñonera gris", p: 89, img: "img/rinonera-gris.webp", d: "Cómoda y urbana, en tono gris.", m: "AURA Urban" },
+      { n: "Mochila vino", p: 149, img: "img/mochila-vino.webp", d: "Compartimento para laptop en tono vino.", m: "AURA Urban" }
+    ]
+  }
+};
+const ORDER = ["maquillaje", "joyas", "carteras", "mochilas"];
+const cart = [];
+const $ = (id) => document.getElementById(id);
+
+function watchImgs(root) {
+  root.querySelectorAll("img").forEach((img) => {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add("ld");
+    img.addEventListener("load", () => img.classList.remove("ld"), { once: true });
+    img.addEventListener("error", () => img.classList.remove("ld"), { once: true });
+  });
+}
+
+/* ----- Render 2D: 4 vitrinas planas ----- */
+$("vitrinas").innerHTML = ORDER.map((key, idx) => {
+  const c = CATS[key];
+  let shelves = "";
+  for (let s = 0; s < c.items.length; s += 3) {
+    shelves += '<div class="shelf">' + c.items.slice(s, s + 3).map((it, j) => {
+      const i = s + j;
+      return '<button class="pcard" data-cat="' + key + '" data-i="' + i + '" aria-label="' + it.n + ', S/ ' + it.p + '. Ver detalle">' +
+        '<img class="pico" src="' + it.img + '" alt="' + it.n + '" loading="lazy" decoding="async"></button>';
+    }).join("") + '</div>';
+  }
+  return '<section class="vitrina" data-cat="' + key + '" aria-label="' + c.name + '">' +
+    '<div class="v-top"><h2>' + c.name + '</h2><span class="v-line"></span></div>' +
+    '<div class="shelves">' + shelves + '</div></section>';
+}).join("");
+watchImgs($("vitrinas"));
+
+/* ----- Cajón de colección ----- */
+let currentCat = "maquillaje";
+
+function showDrawer() {
+  $("drawer").classList.add("open");
+  $("drawer").setAttribute("aria-hidden", "false");
+  $("backdrop").classList.add("show");
+  $("dList").scrollTop = 0;
+}
+
+function openCat(key) {
+  currentCat = key;
+  const c = CATS[key];
+  $("dEyebrow").textContent = "Colección";
+  $("dTitle").textContent = c.name;
+  $("dSub").textContent = c.tagline;
+  $("dList").innerHTML = c.items.map((it, i) =>
+    '<li><img class="di" src="' + it.img + '" alt="" decoding="async">' +
+    '<span class="dinfo"><span class="dn">' + it.n + '</span><span class="dd">' + it.d + '</span></span>' +
+    '<span class="dp">S/ ' + it.p + '</span>' +
+    '<button class="add" data-add="' + key + ':' + i + '" aria-label="Agregar ' + it.n + ' al pedido">Agregar</button></li>'
+  ).join("");
+  watchImgs($("dList"));
+  showDrawer();
+}
+
+function openItem(key, i) {
+  currentCat = key;
+  const c = CATS[key], it = c.items[i];
+  $("dEyebrow").textContent = c.name;
+  $("dTitle").textContent = it.n;
+  $("dSub").textContent = it.d;
+  $("dList").innerHTML =
+    '<li class="dprod"><img class="dimg" src="' + it.img + '" alt="' + it.n + '" decoding="async">' +
+    '<span class="dprice">S/ ' + it.p + '</span>' +
+    '<button class="add" data-add="' + key + ':' + i + '" aria-label="Agregar ' + it.n + ' al pedido">Agregar</button>' +
+    '<button class="dmore" type="button" data-col="' + key + '">Ver toda la colección</button></li>';
+  watchImgs($("dList"));
+  showDrawer();
+}
+
+function cartGrouped() {
+  const g = [];
+  cart.forEach((c) => {
+    const x = g.find((y) => y.name === c.name && y.price === c.price);
+    if (x) x.qty += 1; else g.push({ name: c.name, price: c.price, img: c.img, qty: 1 });
+  });
+  return g;
+}
+function openCart(keepScroll) {
+  const g = cartGrouped();
+  $("dEyebrow").textContent = "Carrito";
+  $("dTitle").textContent = "Mi pedido";
+  $("dSub").textContent = g.length ? cart.length + (cart.length === 1 ? " producto en tu pedido." : " productos en tu pedido.") : "Todavía no agregaste productos.";
+  $("dList").innerHTML = g.length ? g.map((x, idx) =>
+    '<li class="dcart"><img class="di" src="' + x.img + '" alt="" decoding="async">' +
+    '<span class="dinfo"><span class="dn">' + x.name + '</span><span class="dd">S/ ' + x.price + ' c/u</span></span>' +
+    '<span class="dp">S/ ' + (x.price * x.qty) + '</span>' +
+    '<div class="dctrl"><span class="dstepper"><button type="button" data-qminus="' + idx + '" aria-label="Quitar una unidad">−</button><b>' + x.qty + '</b><button type="button" data-qplus="' + idx + '" aria-label="Agregar una unidad">+</button></span>' +
+    '<button class="drm" type="button" data-qdel="' + idx + '">Quitar del pedido</button></div></li>'
+  ).join("") : '<li class="dempty">Tu pedido está vacío. Toca un producto en la vitrina o en el catálogo para agregarlo.</li>';
+  watchImgs($("dList"));
+  const list = $("dList");
+  const sc = keepScroll ? list.scrollTop : 0;
+  showDrawer();
+  list.scrollTop = sc;
+}
+
+function closeDrawer() {
+  $("drawer").classList.remove("open");
+  $("drawer").setAttribute("aria-hidden", "true");
+  $("backdrop").classList.remove("show");
+}
+
+/* ----- Catálogo con búsqueda y filtros ----- */
+const catGrid = $("catGrid"), catSearch = $("catSearch"), catFilters = $("catFilters"), catCount = $("catCount"), catBrand = $("catBrand");
+let catFilter = "all", brandFilter = "all";
+const norm = (s) => s.normalize("NFD").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+function fillBrands() {
+  const set = [];
+  ORDER.forEach((k) => {
+    if (catFilter !== "all" && k !== catFilter) return;
+    CATS[k].items.forEach((it) => { if (!set.includes(it.m)) set.push(it.m); });
+  });
+  catBrand.innerHTML = '<option value="all">Todas las marcas</option>' + set.map((b) => '<option value="' + b + '">' + b + '</option>').join("");
+  if (set.includes(brandFilter)) catBrand.value = brandFilter; else { brandFilter = "all"; catBrand.value = "all"; }
+}
+
+function renderCatalog() {
+  const q = norm(catSearch.value);
+  const list = [];
+  ORDER.forEach((key) => {
+    if (catFilter !== "all" && key !== catFilter) return;
+    CATS[key].items.forEach((it, i) => {
+      if (brandFilter !== "all" && it.m !== brandFilter) return;
+      if (q && !norm(it.n + " " + it.d + " " + CATS[key].name + " " + it.m).includes(q)) return;
+      list.push({ key: key, i: i, it: it });
+    });
+  });
+  catCount.textContent = list.length + (list.length === 1 ? " producto" : " productos");
+  if (!list.length) {
+    catGrid.innerHTML = '<p class="cempty">No hay productos que coincidan con tu búsqueda. Prueba con otra palabra o categoría.</p>';
+    return;
+  }
+  catGrid.innerHTML = list.map((row) =>
+    '<article class="ccard"><button class="copen" type="button" data-cat="' + row.key + '" data-i="' + row.i + '" aria-label="Ver detalle de ' + row.it.n + '">' +
+      '<img class="cimg" src="' + row.it.img + '" alt="' + row.it.n + '" draggable="false" loading="lazy" decoding="async">' +
+      '<span class="cname">' + row.it.n + '</span>' +
+      '<span class="cprice">S/ ' + row.it.p + '</span></button>' +
+      '<button class="add" type="button" data-add="' + row.key + ':' + row.i + '" aria-label="Agregar ' + row.it.n + ' al pedido">Agregar</button></article>'
+  ).join("");
+  watchImgs(catGrid);
+}
+catSearch.addEventListener("input", renderCatalog);
+catFilters.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-filter]");
+  if (!b) return;
+  catFilter = b.dataset.filter;
+  Array.from(catFilters.children).forEach((x) => x.classList.toggle("on", x === b));
+  fillBrands();
+  renderCatalog();
+});
+catBrand.addEventListener("change", () => { brandFilter = catBrand.value; renderCatalog(); });
+fillBrands();
+renderCatalog();
+
+function updateCart() {
+  $("cartCount").textContent = cart.length;
+  const wa = $("dWa"), msg = $("dMsg"), btn = $("cartBtn");
+  btn.classList.remove("bump"); void btn.offsetWidth; btn.classList.add("bump");
+  if (cart.length) {
+    const total = cart.reduce((a, b) => a + b.price, 0);
+    msg.innerHTML = "<b>" + cart.length + " producto" + (cart.length > 1 ? "s" : "") + " · Total S/ " + total + "</b>";
+    wa.disabled = false;
+  } else {
+    msg.textContent = "Tu pedido está vacío. Agrega productos para activar el envío.";
+    wa.disabled = true;
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    const parts = add.dataset.add.split(":");
+    const it = CATS[parts[0]].items[+parts[1]];
+    cart.push({ name: it.n, price: it.p, img: it.img });
+    updateCart();
+    add.classList.add("done");
+    add.textContent = "Agregado";
+    setTimeout(() => { add.classList.remove("done"); add.textContent = "Agregar"; }, 900);
+    return;
+  }
+  const qplus = e.target.closest("[data-qplus]");
+  if (qplus) {
+    const x = cartGrouped()[+qplus.dataset.qplus];
+    if (x) { cart.push({ name: x.name, price: x.price, img: x.img }); updateCart(); openCart(true); }
+    return;
+  }
+  const qminus = e.target.closest("[data-qminus]");
+  if (qminus) {
+    const x = cartGrouped()[+qminus.dataset.qminus];
+    if (x) {
+      for (let i = cart.length - 1; i >= 0; i--) {
+        if (cart[i].name === x.name && cart[i].price === x.price) { cart.splice(i, 1); break; }
+      }
+      updateCart(); openCart(true);
+    }
+    return;
+  }
+  const qdel = e.target.closest("[data-qdel]");
+  if (qdel) {
+    const x = cartGrouped()[+qdel.dataset.qdel];
+    if (x) {
+      for (let i = cart.length - 1; i >= 0; i--) {
+        if (cart[i].name === x.name && cart[i].price === x.price) cart.splice(i, 1);
+      }
+      updateCart(); openCart(true);
+    }
+    return;
+  }
+  const col = e.target.closest("[data-col]");
+  if (col) { openCat(col.dataset.col); return; }
+  const copen = e.target.closest(".copen");
+  if (copen) { openItem(copen.dataset.cat, +copen.dataset.i); return; }
+  const card = e.target.closest(".pcard");
+  if (card) { openItem(card.dataset.cat, +card.dataset.i); return; }
+  const vit = e.target.closest(".vitrina");
+  if (vit) { openCat(vit.dataset.cat); return; }
+});
+
+$("dClose").addEventListener("click", closeDrawer);
+$("backdrop").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+$("cartBtn").addEventListener("click", () => openCart());
+$("moreBtn").addEventListener("click", () => $("catalog").scrollIntoView({ behavior: "smooth", block: "start" }));
+
+$("dWa").addEventListener("click", () => {
+  if (!cart.length) {
+    $("dMsg").textContent = "Agrega al menos un producto para activar el envío.";
+    return;
+  }
+  const lines = cart.map((it) => "• " + it.name + " — S/ " + it.price).join("\n");
+  const total = cart.reduce((a, b) => a + b.price, 0);
+  const msg = "¡Hola AURA boutique! Quiero hacer un pedido:\n" + lines + "\nTotal: S/ " + total;
+  window.open("https://wa.me/51979363149?text=" + encodeURIComponent(msg), "_blank");
+});
+</script>
+</body>
+</html>
