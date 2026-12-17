@@ -648,12 +648,12 @@
   .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   .kpi { background: #fffdf9; border: 1px solid rgba(169,131,80,.25); border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 14px rgba(110,75,45,.07); }
   .kpi span { display: block; font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: #7a6252; margin-bottom: 4px; }
-  .kpi b { font-family: var(--serif); font-size: 1.6rem; line-height: 1; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .kpi b { font-family: var(--serif); font-size: 1.6rem; line-height: 1.05; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .kpi small { display: block; margin-top: 4px; font-size: .66rem; color: #7a6252; }
   .chartbox, .twocol > div { background: #fffdf9; border: 1px solid rgba(169,131,80,.25); border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 14px rgba(110,75,45,.07); }
   .chartbox h4, .twocol h4 { margin: 0 0 10px; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: #7d5a2e; font-weight: 600; }
-  .chart { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 18px; }
-  .barwrap { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
+  .chart { display: flex; align-items: flex-end; gap: 4px; height: 176px; padding: 18px 2px 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .barwrap { flex: 1 0 30px; min-width: 30px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; }
   .barval { font-size: .54rem; color: #7d5a2e; white-space: nowrap; }
   .bar { width: 100%; max-width: 34px; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #c9a56d, #8a6535); }
   .barlbl { font-size: .54rem; color: #8a7462; white-space: nowrap; }
@@ -695,21 +695,42 @@
 
   @media (max-width: 760px) {
     .sitefoot { grid-template-columns: 1fr; gap: 22px; padding: 8px 16px 60px; }
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .twocol { grid-template-columns: 1fr; }
-    .invlist, .prodlist { grid-template-columns: 1fr; }
-    .adform { grid-template-columns: 1fr 1fr; }
-    .admin-card { padding: 16px 14px 22px; }
+    .modal.admin { padding: 8px; }
+    .admin-card { padding: 14px 12px 22px; border-radius: 16px; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    .admin-top { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; }
+    .admin-top h3 { font-size: 1.5rem; }
+    .admin-topbtns { justify-content: flex-start; }
+    .admin-tabs { gap: 5px; margin-bottom: 12px; }
+    .atab { padding: 7px 12px; font-size: .69rem; }
+    .afilters { gap: 8px; margin-bottom: 12px; }
     .afilters select { min-width: 0; width: 100%; }
-    .afilters label { flex: 1 1 140px; }
+    .afilters label { flex: 1 1 130px; min-width: 0; }
     .afilters .ghostbtn { margin-left: 0; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .kpi { padding: 10px 11px; }
+    .kpi span { font-size: .6rem; }
+    .kpi b { font-size: 1.4rem; }
+    .kpi small { font-size: .62rem; }
+    .chartbox, .twocol > div { padding: 11px 11px; }
+    .chart { height: 156px; gap: 3px; margin: 0 -2px; padding: 18px 2px 4px; }
+    .barwrap { flex: 1 0 32px; min-width: 32px; }
+    .twocol { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    .salestable { max-height: none; }
+    .invlist, .prodlist { grid-template-columns: 1fr; gap: 8px; overflow-x: hidden; }
+    .invrow, .prodrow { min-width: 0; padding: 8px; gap: 8px; }
+    .invrow img, .prodrow img { width: 38px; height: 38px; flex-basis: 38px; }
+    .stepper { flex: none; gap: 3px; }
+    .stepper button { width: 26px; height: 28px; }
+    .stepper input { width: 38px; }
+    .prodbtns { flex: none; }
+    .prodbtns button { padding: 5px 7px; }
+    .adform { grid-template-columns: 1fr 1fr; }
+    .notiflist { max-height: 48vh; }
   }
   @media (max-width: 480px) {
     .modal-card { padding: 22px 16px 20px; }
     .paygrid { grid-template-columns: 1fr; }
     .adform { grid-template-columns: 1fr; }
-    .chart { height: 140px; }
-    .admin-top h3 { font-size: 1.45rem; }
   }
 
 </style>
